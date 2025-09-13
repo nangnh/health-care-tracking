@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import MenuIcon from "../icons/menu-icon";
@@ -12,7 +11,6 @@ import { cn } from "@/lib/style";
 const MenuDropdown = () => {  
   const ref = useRef<DropDownRef>(null);
   const [open, setOpen] = useState(ref.current?.open || false);
-  const pathName = usePathname();
 
   const navigationItems = [
     { name: "自分の記録", href: "/my-record" },

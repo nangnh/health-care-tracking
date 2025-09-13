@@ -15,8 +15,6 @@ export function AuthGuard({ children }: AuthGuardProps) {
   const { user, isLoading } = useAuth()
   const router = useRouter()
 
-  console.log("AuthGuard - user:", user, "isLoading:", isLoading)
-
   useEffect(() => {
     if (!isLoading && !user) {
       router.push("/login")

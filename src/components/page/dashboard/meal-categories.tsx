@@ -24,7 +24,7 @@ export function MealCategories({ onFilter }: { onFilter?: (category: string) => 
             <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto">
               {category.icon}
             </div>
-            <h3 className="text-xl text-white font-inter">{category.name}</h3>
+            <h3 className="text-xl text-white leading-6 font-inter">{category.name}</h3>
           </button>
         )
       })}

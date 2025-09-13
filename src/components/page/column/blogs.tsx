@@ -37,6 +37,9 @@ const ColumnBlogs = () => {
   const defaultPagination = { page: 1, itemPerPage: 8, total: 0, totalPages: 0 }
   const [pagination, setPagination] = useState(defaultPagination)
   const [category, setCategory] = useState("All")
+
+  // sort by publishedAt desc
+  const sortedBlogs = blogs.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
   
   const fetchMoreBlogs = async (params?: any) => {
     setLoading(true)
@@ -75,7 +78,7 @@ const ColumnBlogs = () => {
 
   const renderBlogs = () => (
     <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-      {blogs.map((blog, index) => (
+      {sortedBlogs.map((blog, index) => (
         <div key={`${blog.id}-${index}`}>
           <div className="relative w-full h-40 mb-2">
             <Image width={234} height={234} src={blog.imageUrl} alt={blog.summary} className="w-full h-full object-cover" />
@@ -93,7 +96,7 @@ const ColumnBlogs = () => {
         </div>
       ))}
       {
-        blogs.length === 0 && !loading && (
+        sortedBlogs.length === 0 && !loading && (
           <div className="col-span-4 text-center text-dark-500">該当する記事がありません。</div>
         )
       }

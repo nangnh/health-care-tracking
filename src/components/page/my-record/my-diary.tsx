@@ -16,6 +16,7 @@ export function MyDiary() {
   const [loading, setLoading] = useState(true)
   const defaultPagination = { page: 1, itemPerPage: 8, total: 0, totalPages: 0 }
   const [pagination, setPagination] = useState(defaultPagination)
+  const sortedDiarys = myDiarys.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
 
   const fetchMoreDiarys = async () => {
     try {
@@ -50,7 +51,7 @@ export function MyDiary() {
           <h1 className="text-[22px] text-dark-500 font-inter">My Diary</h1>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-          {myDiarys.map((diary, index) => (
+          {sortedDiarys.map((diary, index) => (
             <div key={`${diary.id}-${index}`} className="relative flex flex-col border-2 border-gray-300 p-4 transition" >
               <div className="font-inter">{dayjs(diary.createdAt).locale("ja").format("YYYY.MM.DD")}</div>
               <div className="font-inter">{dayjs(diary.createdAt).locale("ja").format("HH:mm")}</div>

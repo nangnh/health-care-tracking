@@ -15,15 +15,16 @@ type NavItem = {
   name: string;
   href: string;
   icon?: React.ReactNode;
+  count?: number;
 };
 
 const TopBar = () => {
   const pathName = usePathname();
 
   const items: NavItem[] = [
-    { name: "自分の記録", href: "/my-record", icon: <MemoIcon /> },//my-record 
+    { name: "自分の記録", href: "/my-record", icon: <MemoIcon /> },
     { name: "チャレンジ", href: "/challenge", icon: <ChallengeIcon /> },
-    { name: "お知らせ", href: "/column", icon: <InfoIcon /> }, // column
+    { name: "お知らせ", href: "/notice", icon: <InfoIcon />, count: 1 },
   ];
 
   return (
@@ -41,7 +42,14 @@ const TopBar = () => {
             href={item.href}
             className={cn("w-40 h-12 flex flex-row items-center hover:text-primary-600 transition-colors duration-300 gap-2 cursor-pointer", (pathName === item.href ? "text-primary-600" : "text-white"))}
           >
-            {item.icon}
+            <div className="relative">
+              {item.icon}
+              {item?.count && item?.count > 0 && (
+                <span className="absolute top-0 -right-1.5 w-4 h-4 inline-flex items-center justify-center text-[10px] leading-none text-light bg-primary-400 rounded-full">
+                  {item.count}
+                </span>
+              )}
+            </div>
             <span className="text-base font-hiragino">{item.name}</span>
           </Link>
         ))}

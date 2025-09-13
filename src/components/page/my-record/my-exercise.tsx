@@ -38,7 +38,7 @@ export function MyExercise() {
         <h1 className="text-[15px]">My<br />Exercise</h1>
         <h2 className="text-[22px]">{dayjs().format("YYYY.MM.DD")}</h2>
       </div>
-      <ul className="grid grid-cols-1 md:grid-cols-2 gap-10 pr-6 overflow-y-auto max-h-[400px]">
+      <ul className="grid grid-cols-1 md:grid-cols-2 gap-10 pr-6 overflow-y-auto max-h-[400px] scrollbar-custom">
         {exerciseData.map((exercise) => (
           <li
             key={exercise.id}

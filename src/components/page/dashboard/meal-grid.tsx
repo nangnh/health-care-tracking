@@ -11,7 +11,7 @@ export function MealGrid() {
   const defaultPagination = { page: 1, itemPerPage: 8, total: 0, totalPages: 0 }
   const [pagination, setPagination] = useState(defaultPagination)
   const [category, setCategory] = useState("All")
-  const items = mealData.filter((meal) => category === "All" || meal.type === category)
+  const items = mealData.filter((meal) => category === "All" || meal.type === category).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 
   const fetchMoreMeals = async () => {
     setLoading(true)
