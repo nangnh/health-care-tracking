@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
+import { hiragino } from "./fonts";
+
 import "./globals.css";
+import "react-circular-progressbar/dist/styles.css";
+import { AuthProvider } from "@/lib/auth";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
@@ -23,11 +22,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
+    <html lang="ja" className={`${inter.variable} ${hiragino.variable}`}>
+      <body className={`${inter.variable} font-[var(--font-hiragino)] antialiased`}>
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );

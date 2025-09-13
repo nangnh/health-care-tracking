@@ -1,4 +1,7 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Arent Health Care Web Application
+
+A modern health care web application built with Next.js App Router, TailwindCSS, and ShadCN UI.
+The app helps users track meals, exercises, and personal diaries to maintain a healthy lifestyle.
 
 ## Getting Started
 
@@ -18,19 +21,73 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Hiragino Kaku Gothic Pro](https://fonts.adobe.com/fonts/hiragino-kaku-gothic-pron), a font family for Hiragino.
+
+## Features
+
+* Meals tracking with pagination and filters
+
+* Exercise tracking with duration and calories burned
+
+* Daily diary entries with long descriptions
+
+* Responsive UI using TailwindCSS and ShadCN UI
+
+* Mock APIs for meals, exercises, and diaries
+
+## Project Structure
+
+The project is structured as follows:
+```
+ARENT-HEALTH-CARE-APP
+├── public/               # Static assets
+├── src/
+│   ├── app/
+│   │   ├── (auth)/       # Authentication pages
+│   │   ├── (main)/       # Main application pages (top page, my record, etc.)
+│   │   ├── (public)/     # Public pages (column page, etc.)
+│   │   ├── api/          # API routes
+│   │   ├── favicon.ico
+│   │   ├── fonts.ts
+│   │   ├── globals.css
+│   │   ├── layout.tsx
+│   │   ├── not-found.tsx
+│   │   └── page.tsx
+│   ├── components/       # Reusable UI components
+│   │   ├── ui/           # UI components
+│   │   ├── icons/        # Icon components
+│   │   ├── layout/       # Layout components
+│   │   └── page/        # page components
+│   ├── lib/              # Utility functions / helpers
+│   └── styles/           # Custom styles (CSS/SCSS)
+├── .gitignore
+├── components.json
+├── eslint.config.mjs
+├── next-env.d.ts
+├── next.config.ts
+├── package-lock.json
+├── package.json
+├── postcss.config.mjs
+├── README.md
+└── tsconfig.json
+```
 
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Next.js Documentation
+ – learn about Next.js features and API.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Learn Next.js
+ – an interactive Next.js tutorial.
 
-## Deploy on Vercel
+You can check out the Next.js GitHub repository
+ for more information.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deployment
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The easiest way to deploy your Next.js app is to use the Vercel Platform
+.
+Check out the Next.js deployment documentation
+ for more details.
