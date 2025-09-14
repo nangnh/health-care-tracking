@@ -2,7 +2,7 @@
 
 import { Line, LineChart, XAxis, YAxis, CartesianGrid } from "recharts"
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { ProgressData } from "@/lib/type"
 
 const chartConfig = {
@@ -19,6 +19,10 @@ const chartConfig = {
 export function ProgressChart() {
   const [data, setData] = useState<ProgressData[]>([])
   const [loading, setLoading] = useState(true)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const aspectRatio = containerRef.current
+    ? containerRef.current.offsetWidth / (containerRef.current.offsetHeight || 1)
+    : 16 / 7
 
   useEffect(() => {
     const fetchProgress = async () => {
@@ -54,8 +58,8 @@ export function ProgressChart() {
   }
 
   return (
-    <div className="w-full h-full p-4">
-      <ChartContainer config={chartConfig}>
+    <div className="w-full h-full py-2 pr-8" ref={containerRef}>
+      <ChartContainer config={chartConfig} aspect={aspectRatio} style={{ height: 308 }}>
         <LineChart data={data}>
           <CartesianGrid stroke="var(--color-gray-400)" vertical={true} horizontal={false} />
           <XAxis

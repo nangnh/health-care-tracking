@@ -15,7 +15,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     <AuthGuard>
       <div className="min-h-screen bg-light font-sans transition-colors duration-300">
         <TopBar />
-        <main className="pt-20 pb-32 mx-auto">
+        <main className="mx-auto">
           {children}
         </main>
         <Footer />

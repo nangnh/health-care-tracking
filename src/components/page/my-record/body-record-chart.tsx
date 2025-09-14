@@ -1,6 +1,6 @@
 "use client"
 
-import { Line, LineChart, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts"
+import { Line, LineChart, XAxis, YAxis, CartesianGrid } from "recharts"
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 import { useEffect, useState } from "react"
 import { BodyData } from "@/lib/type"
@@ -59,41 +59,39 @@ export function BodyRecordChart() {
   }
 
   return (
-    <div className="w-full h-full py-4 pl-0 pr-6 flex flex-col bg-dark-500">
+    <div className="w-full h-auto py-4 pl-0 pr-6 flex flex-col bg-dark-500">
       {/* Header */}
       <div className="flex flex-row items-center text-left gap-4 pl-6 text-white uppercase">
         <h1 className="text-[15px]">BODY<br />RECORD</h1>
         <h2 className="text-[22px]">{dayjs().format("YYYY.MM.DD")}</h2>
       </div>
       {/* Chart */}
-      <ChartContainer config={chartConfig}>
-        <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={bodyData}>
-            <CartesianGrid stroke="var(--color-gray-400)" vertical={true} horizontal={false}/>
-            <XAxis
-              dataKey="label"
-              axisLine={false}
-              tickLine={false}
-              tick={{ fill: "var(--color-background)", fontSize: 12 }}
-            />
-            <YAxis axisLine={false} tickLine={false} tick={false} />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <Line
-              type="monotone"
-              dataKey="bodyFat"
-              stroke="var(--color-chart-2)"
-              strokeWidth={2}
-              dot={{ fill: "var(--color-chart-2)", strokeWidth: 2, r: 4 }}
-            />
-            <Line
-              type="monotone"
-              dataKey="weight"
-              stroke="var(--color-chart-4)"
-              strokeWidth={2}
-              dot={{ fill: "var(--color-chart-4)", strokeWidth: 2, r: 4 }}
-            />
-          </LineChart>
-        </ResponsiveContainer>
+      <ChartContainer config={chartConfig} style={{ height: 300 }} className="h-fit">
+        <LineChart data={bodyData}>
+          <CartesianGrid stroke="var(--color-gray-400)" vertical={true} horizontal={false}/>
+          <XAxis
+            dataKey="label"
+            axisLine={false}
+            tickLine={false}
+            tick={{ fill: "var(--color-background)", fontSize: 12 }}
+          />
+          <YAxis axisLine={false} tickLine={false} tick={false} />
+          <ChartTooltip content={<ChartTooltipContent />} />
+          <Line
+            type="monotone"
+            dataKey="bodyFat"
+            stroke="var(--color-chart-2)"
+            strokeWidth={2}
+            dot={{ fill: "var(--color-chart-2)", strokeWidth: 2, r: 4 }}
+          />
+          <Line
+            type="monotone"
+            dataKey="weight"
+            stroke="var(--color-chart-4)"
+            strokeWidth={2}
+            dot={{ fill: "var(--color-chart-4)", strokeWidth: 2, r: 4 }}
+          />
+        </LineChart>
       </ChartContainer>
       {/* Filter */}
       <div className="flex flex-row items-center gap-4 pl-6">

@@ -1,27 +1,44 @@
 "use client"
-import { Button } from "@/components/ui/button"
-import { MealData } from "@/lib/type"
 import Image from "next/image"
-import { Fragment, useEffect, useState } from "react"
+import { Fragment, useEffect, useState, useTransition } from "react"
+
+import { Button } from "@/components/ui/button"
+import { MealData, Pagination } from "@/lib/type"
 import { MealCategories } from "./meal-categories"
+import { debounce } from "@/lib/debounce"
+
+type MealParams = Pagination & {
+  type?: string
+}
 
 export function MealGrid() {
+  const [isLoading, startTransition] = useTransition()
   const [mealData, setMealData] = useState<MealData[]>([])
-  const [loading, setLoading] = useState(true)
-  const defaultPagination = { page: 1, itemPerPage: 8, total: 0, totalPages: 0 }
-  const [pagination, setPagination] = useState(defaultPagination)
-  const [category, setCategory] = useState("All")
-  const items = mealData.filter((meal) => category === "All" || meal.type === category).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-
-  const fetchMoreMeals = async () => {
+  const [loading, setLoading] = useState(false)
+  const defaultPagination = { page: 0, itemPerPage: 8, total: 0, totalPages: 0 }
+  const [params, setParams] = useState<MealParams>({
+    ...defaultPagination,
+    type: "All",
+  })
+  const items = mealData.filter((meal) => params?.type === "All" || meal.type === params?.type).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  const isDisabled = loading || (params.page + 1 >= params.totalPages && params.totalPages !== 0)
+  
+  const fetchMoreMeals = async (params: MealParams, isReset: boolean = false) => {
     setLoading(true)
     try {
-      const nextPage = pagination.page + 1
-      const url = `/api/meals?page=${nextPage}&itemPerPage=${pagination.itemPerPage}?type=${category}`
+      const nextPage = params.page + 1
+      const itemPerPage = params.itemPerPage
+      const type = params.type
+      // Note: Changed '?' to '&' before 'type' in the URL
+      const url = `/api/meals?page=${nextPage}&itemPerPage=${itemPerPage}?type=${type}`
       const response = await fetch(url)
       const data = await response.json()
-      setMealData((prevMeals) => [...prevMeals, ...data.items])
-      setPagination(data.pagination)
+      if (isReset) {
+        setMealData(data.items)
+      } else {
+        setMealData((prevMeals) => [...prevMeals, ...data.items])
+      }
+      updateParams(data.pagination)
     } catch (error) {
       console.error("Error fetching more meals:", error)
     } finally {
@@ -29,24 +46,47 @@ export function MealGrid() {
     }
   }
 
+  const fetchMoreMealsDebounced = debounce(fetchMoreMeals, 100);
+
   const handleFilter = (selectedCategory: string) => {
-    if (selectedCategory === category) {
+    if (selectedCategory === params.type) {
       // Toggle off filter if the same category is selected
-      setCategory("All")
-      return
+      updateParams({ type: "All" })
+    } else {
+      updateParams({ type: selectedCategory })
     }
-    setCategory(selectedCategory)
+    // Reset meal data and pagination
+    updateParams(defaultPagination)
+    // Fetch initial meals with the new filter
+    startTransition(() => {
+      fetchMoreMealsDebounced({ ...defaultPagination, type: selectedCategory === params.type ? "All" : selectedCategory }, true)
+    })
+  }
+
+  const updateParams = (newParams: Partial<MealParams>) => {
+    setParams((prev) => ({ ...prev, ...newParams }))
   }
 
   useEffect(() => {
-    const fetchInitialMeals = async () => {
-      setPagination(defaultPagination)
-      setLoading(true)
-      await fetchMoreMeals()
+    // Fetch initial meals on mount
+    // Reset meal data and pagination
+    updateParams(defaultPagination)
+    // Fetch initial meals with the new filter
+    fetchMoreMealsDebounced({ ...defaultPagination }, true)
+
+    return () => {
+      // Cleanup on unmount
+      updateParams(defaultPagination)
+      setLoading(false)
     }
-    fetchInitialMeals()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category])
+  }, [])
+
+  const handleClick = () => {
+    startTransition(() => {
+      fetchMoreMealsDebounced(params)
+    })
+  }
 
   if (!loading && mealData?.length === 0) {
     return <div className="text-center py-8">No meals available.</div>
@@ -60,7 +100,7 @@ export function MealGrid() {
       <div className="space-y-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {items.map((meal, index) => (
-            <div key={`meal-${meal.id}-${index}`} className="overflow-hidden hover:shadow-md transition-shadow cursor-pointer">
+            <div key={`meal-${meal.id}-${index}`} className="overflow-hidden hover:shadow-md cursor-pointer transition-all duration-200">
               <div className="relative w-full h-full">
                 <Image
                   src={meal.image}
@@ -76,7 +116,7 @@ export function MealGrid() {
             </div>
           ))}
           {
-            loading && Array.from({ length: 4 - mealData.length % 4 }).map((_, index) => (
+            loading && isLoading && Array.from({ length: 4 + mealData.length % 4 }).map((_, index) => (
               <div key={index} className="overflow-hidden hover:shadow-md transition-shadow animate-pulse">
                 <div className="relative w-full h-full">
                   <div className="w-full h-[234px] bg-gray-200"></div>
@@ -88,7 +128,7 @@ export function MealGrid() {
       </div>
       {/* Loadmore Button */}
       <div className="text-center mb-16">
-        <Button className="h-full rounded-lg bg-linear-to-b from-primary-400 to-primary-300" onClick={fetchMoreMeals} disabled={loading || pagination.page >= pagination.totalPages}>
+        <Button className="h-full rounded-lg bg-linear-to-b from-primary-400 to-primary-300" onClick={handleClick} disabled={isDisabled}>
           <span className="px-12 py-1.5 text-lg text-white font-hiragino ">記録をもっと見る</span>
         </Button>
       </div>

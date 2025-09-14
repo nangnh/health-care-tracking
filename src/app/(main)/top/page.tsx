@@ -8,17 +8,15 @@ const TopPage = () => {
   return (
     <div className="w-full">
       {/* Hero Section with Food Image and Chart */}
-      <div className="w-full h-fit flex flex-col md:flex-row bg-dark-600">
+      <div className="w-full flex flex-col lg:flex-row bg-dark-600">
         {/* Food Image Section */}
-        <div className="flex-1 min-h-72 md:h-auto md:flex-5/12 relative bg-[url(/images/d01.jpg)] bg-cover bg-center flex items-center justify-center">
+        <div className="flex-none px-44 py-16 relative bg-[url(/images/d01.jpg)] bg-cover bg-center flex items-center justify-center">
           <DataAchievementRate />
         </div>
 
-        {/* Progress Chart */}
-        <div className="flex-1 md:flex-7/12">
-          <div className="mx-auto w-full sm:w-lg md:w-2xl lg:w-3xl h-auto">
-            <ProgressChart />
-          </div>
+        {/* Progress Chart: w-full sm:w-md md:w-xl lg:w-2xl h-auto */}
+        <div className="flex-1">
+          <ProgressChart />
         </div>
       </div>
 

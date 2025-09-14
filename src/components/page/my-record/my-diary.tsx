@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { dayjs } from "@/lib/datetime";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useState, useTransition } from "react";
 
 type Diary = {
   id: string;
@@ -12,6 +12,7 @@ type Diary = {
 }
 
 export function MyDiary() {
+  const [isLoading, startTransition] = useTransition()
   const [myDiarys, setDiaryData] = useState<Diary[]>([])
   const [loading, setLoading] = useState(true)
   const defaultPagination = { page: 1, itemPerPage: 8, total: 0, totalPages: 0 }
@@ -37,7 +38,9 @@ export function MyDiary() {
     const fetchInitialMyDiarys = async () => {
       setPagination(defaultPagination)
       setLoading(true)
-      await fetchMoreDiarys()
+      startTransition(async() => {
+        await fetchMoreDiarys()
+      })
     }
     fetchInitialMyDiarys()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -60,7 +63,7 @@ export function MyDiary() {
             </div>
           ))}
           {
-            loading && Array.from({ length: 4 }).map((_, index) => (
+            loading && isLoading && Array.from({ length: 4 }).map((_, index) => (
               <div key={index} className="relative flex flex-col border-2 border-gray-300 p-4 transition animate-pulse">
                 <div className="font-inter bg-gray-300 h-4 w-24 mb-2 rounded"></div>
                 <div className="font-inter bg-gray-300 h-4 w-16 mb-2 rounded"></div>
@@ -72,7 +75,7 @@ export function MyDiary() {
       </div>
       {/* See More */}
       <div className="text-center mt-6 mb-16">
-        <Button className="h-full rounded-lg bg-linear-to-b from-primary-400 to-primary-300" onClick={fetchMoreDiarys} disabled={loading || pagination.page >= pagination.totalPages}>
+        <Button className="h-full rounded-lg bg-linear-to-b from-primary-400 to-primary-300" onClick={fetchMoreDiarys} disabled={loading || isLoading || pagination.page >= pagination.totalPages}>
           <span className="px-12 py-1.5 text-lg text-white font-hiragino ">自分の日記をもっと見る</span>
         </Button>
       </div>

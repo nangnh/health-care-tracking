@@ -28,7 +28,7 @@ const TopBar = () => {
   ];
 
   return (
-    <div className="fixed top-0 left-0 w-full h-20 bg-dark-500 shadow-box z-50 flex items-center mx-auto px-4 md:px-20 lg:px-40">
+    <div className="w-full h-20 bg-dark-500 shadow-box flex items-center mx-auto px-4 md:px-20 lg:px-40">
       <Link href="/">
         <div className="w-36 h-16 flex items-center">
           <Image src="/images/logo.png" alt="Logo" width={109} height={40} className="ml-4" />

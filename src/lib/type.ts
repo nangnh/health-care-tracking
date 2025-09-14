@@ -59,3 +59,10 @@ export interface BodyData {
   createdAt: string
   label: string
 }
+
+export interface Pagination {
+  page: number
+  itemPerPage: number
+  total: number
+  totalPages: number
+}

@@ -11,7 +11,7 @@ const MainFooter = () => {
   ];
 
   return (
-    <footer className="fixed bottom-0 left-0 w-full bg-dark-500 shadow-box z-50 flex items-center mx-auto px-4 md:px-20 lg:px-40">
+    <footer className="w-full bg-dark-500 shadow-box flex items-center mx-auto px-4 md:px-20 lg:px-40">
       <div className="flex space-x-11 py-14">
         {items.map((item) => (
           <Link

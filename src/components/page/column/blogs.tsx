@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 
 import { dayjs } from "@/lib/datetime";
 import { Button } from "@/components/ui/button";
+import { Pagination } from "@/lib/type";
+import { debounce } from "@/lib/debounce";
 
 type Category = {
   id: string;
@@ -24,32 +26,42 @@ type Blog = {
   category: string;
 }
 
+type BlogParams = Pagination & {
+  category: string;
+}
+
 const ColumnBlogs = () => {
+  const [isLoading, startTransition] = useTransition()
+  const [blogs, setBlogs] = useState<Blog[]>([])
+  const [loading, setLoading] = useState(true)
+  const defaultPagination = { page: 0, itemPerPage: 8, total: 0, totalPages: 0 }
+  const [params, setParams] = useState<BlogParams>({
+    ...defaultPagination,
+    category: "All",
+  })
   const categories: Category[] = [
     { id: "column", title: "RECOMMENDED COLUMN", description: "オススメ" },
     { id: "diet", title: "RECOMMENDED DIET", description: "ダイエット" },
     { id: "beauty", title: "RECOMMENDED BEAUTY", description: "美容" },
     { id: "health", title: "RECOMMENDED HEALTH", description: "健康" },
   ];
-
-  const [blogs, setBlogs] = useState<Blog[]>([])
-  const [loading, setLoading] = useState(true)
-  const defaultPagination = { page: 1, itemPerPage: 8, total: 0, totalPages: 0 }
-  const [pagination, setPagination] = useState(defaultPagination)
-  const [category, setCategory] = useState("All")
-
   // sort by publishedAt desc
   const sortedBlogs = blogs.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+  const isDisabled = loading || isLoading || (params.page >= params.totalPages && params.totalPages !== 0)
   
-  const fetchMoreBlogs = async (params?: any) => {
+  const fetchMoreBlogs = async (params: BlogParams, isReset: boolean = false) => {
     setLoading(true)
     try {
-      const nextPage = (params?.page || pagination.page) + 1
-      const url = `/api/blogs?page=${nextPage}&itemPerPage=${pagination.itemPerPage}?category=${category}`
+      const nextPage = params.page + 1
+      const url = `/api/blogs?page=${nextPage}&itemPerPage=${params.itemPerPage}?category=${params.category}`
       const response = await fetch(url)
       const data = await response.json()
-      setBlogs((prevBlogs) => [...prevBlogs, ...data.items])
-      setPagination(data.pagination)
+      if (isReset) {
+        setBlogs(data.items)
+      } else {
+        setBlogs((prevBlogs) => [...prevBlogs, ...data.items])
+      }
+      updateParams(data.pagination)
     } catch (error) {
       console.error("Error fetching more blogs:", error)
     } finally {
@@ -57,24 +69,44 @@ const ColumnBlogs = () => {
     }
   }
 
+  const fetchMoreBlogsDebounced = debounce(fetchMoreBlogs, 200);
+
+  const updateParams = (newParams: Partial<BlogParams>) => {
+    setParams((prevParams) => ({
+      ...prevParams,
+      ...newParams,
+    }))
+  }
+
   const handleFilter = (selectedCategory: string) => {
-    if (selectedCategory === category) {
-      // Toggle off filter if the same category is selected
-      setCategory("All")
-      return
-    }
-    setCategory(selectedCategory)
+    const category = selectedCategory === params.category ? "All" : selectedCategory
+    updateParams({ category, page: 0 })
+    // Fetch initial meals with the new filter
+    startTransition(() => {
+      fetchMoreBlogsDebounced({ ...defaultPagination, category }, true)
+    })
+  }
+
+  const handleSeeMore = () => {
+    startTransition(() => {
+      fetchMoreBlogsDebounced(params)
+    })
   }
 
   useEffect(() => {
-    const fetchInitialBlogs = async () => {
-      setBlogs([])
-      setLoading(true)
-      await fetchMoreBlogs(defaultPagination)
+    // Fetch initial meals on mount
+    // Reset meal data and pagination
+    updateParams(defaultPagination)
+    // Fetch initial meals with the new filter
+    fetchMoreBlogsDebounced({ ...defaultPagination, category: "All" }, true)
+
+    return () => {
+      // Cleanup on unmount
+      updateParams(defaultPagination)
+      setLoading(false)
     }
-    fetchInitialBlogs()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category])
+  }, [])
 
   const renderBlogs = () => (
     <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
@@ -117,7 +149,7 @@ const ColumnBlogs = () => {
   return (
     <div className="container max-w-[960px] mx-auto py-14 space-y-14">
       {/* Sections */}
-      <div className="w-full flex flex-col md:flex-row justify-between items-center gap-6 mb-12">
+      <div className="w-full flex flex-col md:flex-row justify-between items-center gap-6 mb-12 transition-all duration-200">
         {categories.map((category: Category) => (
           <button key={category.id} onClick={() => handleFilter(category.id)} className="focus:outline-none cursor-pointer">
             <div className="relative w-[216px] px-2 py-6 bg-dark-600 text-center">
@@ -136,7 +168,7 @@ const ColumnBlogs = () => {
 
       {/* See More */}
       <div className="text-center">
-        <Button className="h-full rounded-lg bg-linear-to-b from-primary-400 to-primary-300" onClick={fetchMoreBlogs} disabled={loading || pagination.page >= pagination.totalPages}>
+        <Button className="h-full rounded-lg bg-linear-to-b from-primary-400 to-primary-300" onClick={handleSeeMore} disabled={isDisabled}>
           <span className="px-12 py-1.5 text-lg text-white font-hiragino ">自分の日記をもっと見る</span>
         </Button>
       </div>
