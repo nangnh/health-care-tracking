@@ -3,6 +3,16 @@
 A modern health care web application built with Next.js App Router, TailwindCSS, and ShadCN UI.
 The app helps users track meals, exercises, and personal diaries to maintain a healthy lifestyle.
 
+## Environment Setup
+
+```
+* Node.js version v20.18.1 or higher
+* npm version 10.8.2 or higher
+* nvm version 0.40.1 or higher
+* React version 19.1.0
+* Nextjs version 15.5.3
+```
+
 ## Getting Started
 
 First, run the development server:
